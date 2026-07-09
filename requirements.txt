@@ -1,0 +1,38 @@
+# Core data science
+pandas
+numpy
+scikit-learn
+xgboost
+imbalanced-learn
+
+# Visualization
+matplotlib
+seaborn
+
+# Explainability
+shap
+
+# Experiment tracking
+mlflow
+
+# Hyperparameter tuning (optional, used for advanced search in notebooks)
+optuna
+
+# API / serving
+fastapi
+uvicorn[standard]
+pydantic
+
+# Utilities
+joblib
+
+# Testing
+pytest
+httpx
+
+# --- Optional: deep learning ---
+# This project's "neural network" candidate uses scikit-learn's
+# MLPClassifier to keep the environment lightweight and dependency-free.
+# To swap in a real TensorFlow/Keras or PyTorch model, uncomment one of:
+# tensorflow
+# torch
