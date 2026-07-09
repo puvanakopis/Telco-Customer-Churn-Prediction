@@ -1,0 +1,50 @@
+# Python Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing and Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.nosexy
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project-specific / MLflow
+mlruns/
+**/mlruns/
+mlflow.db
+mlflow.db.db
+
+# Local Data / Models
+data/processed/*
+!data/processed/.gitkeep
+models/*.pkl
+!models/model_v1.pkl
+
+# Environmental variables / credentials
+.env
+.env.*
