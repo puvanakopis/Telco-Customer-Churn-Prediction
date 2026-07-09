@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telco Churn Predictor — AI-Powered Customer Retention</title>
+  <meta name="description"
+    content="Predict customer churn probability with SHAP explanations. Built with XGBoost and FastAPI." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+</head>
+
+<body>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!------------ HEADER ------------>
+  <header class="header">
+    <div class="container">
+      <div class="header-left">
+        <div class="logo-icon">📊</div>
+        <h1>Telco Churn Predictor</h1>
+      </div>
+      <div class="header-right">
+        <div class="health-badge" id="healthBadge">
+          <span class="health-dot"></span>
+          <span id="healthText">Checking API…</span>
+        </div>
+        <div class="version-badge" id="versionBadge" style="display:none;"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!------------ PREDICTION SECTION ------------>
+    <section class="prediction-section">
+      <div class="container">
+        <h2 class="section-title"><span class="icon">🔮</span> Predict Customer Churn</h2>
+        <p class="section-subtitle">Enter customer details to get a real-time churn prediction with AI-powered
+          explainability</p>
+
+        <div class="prediction-grid">
+          <!-- LEFT: Form -->
+          <div class="card form-card">
+            <form id="predictForm" autocomplete="off">
+
+              <!-- Demographics -->
+              <div class="form-group-title">👤 Demographics</div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="gender">Gender</label>
+                  <select id="gender" name="gender" required>
+                    <option value="Female" selected>Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="SeniorCitizen">Senior Citizen</label>
+                  <select id="SeniorCitizen" name="SeniorCitizen" required>
+                    <option value="0" selected>No</option>
+                    <option value="1">Yes</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="Partner">Partner</label>
+                  <select id="Partner" name="Partner" required>
+                    <option value="Yes" selected>Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="Dependents">Dependents</label>
+                  <select id="Dependents" name="Dependents" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Account -->
+              <div class="form-group-title">📋 Account Info</div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="tenure">Tenure (months)</label>
+                  <input type="number" id="tenure" name="tenure" min="0" max="100" value="3" required />
+                </div>
+                <div class="form-field">
+                  <label for="Contract">Contract</label>
+                  <select id="Contract" name="Contract" required>
+                    <option value="Month-to-month" selected>Month-to-month</option>
+                    <option value="One year">One year</option>
+                    <option value="Two year">Two year</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="PaperlessBilling">Paperless Billing</label>
+                  <select id="PaperlessBilling" name="PaperlessBilling" required>
+                    <option value="Yes" selected>Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="PaymentMethod">Payment Method</label>
+                  <select id="PaymentMethod" name="PaymentMethod" required>
+                    <option value="Electronic check" selected>Electronic check</option>
+                    <option value="Mailed check">Mailed check</option>
+                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                    <option value="Credit card (automatic)">Credit card (automatic)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Services -->
+              <div class="form-group-title">📡 Services</div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="PhoneService">Phone Service</label>
+                  <select id="PhoneService" name="PhoneService" required>
+                    <option value="Yes" selected>Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="MultipleLines">Multiple Lines</label>
+                  <select id="MultipleLines" name="MultipleLines" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No phone service">No phone service</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="InternetService">Internet Service</label>
+                  <select id="InternetService" name="InternetService" required>
+                    <option value="Fiber optic" selected>Fiber optic</option>
+                    <option value="DSL">DSL</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="OnlineSecurity">Online Security</label>
+                  <select id="OnlineSecurity" name="OnlineSecurity" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="OnlineBackup">Online Backup</label>
+                  <select id="OnlineBackup" name="OnlineBackup" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="DeviceProtection">Device Protection</label>
+                  <select id="DeviceProtection" name="DeviceProtection" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="TechSupport">Tech Support</label>
+                  <select id="TechSupport" name="TechSupport" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="StreamingTV">Streaming TV</label>
+                  <select id="StreamingTV" name="StreamingTV" required>
+                    <option value="Yes" selected>Yes</option>
+                    <option value="No">No</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="StreamingMovies">Streaming Movies</label>
+                  <select id="StreamingMovies" name="StreamingMovies" required>
+                    <option value="No" selected>No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <!-- Empty spacer for alignment -->
+                </div>
+              </div>
+
+              <!-- Billing -->
+              <div class="form-group-title">💳 Billing</div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="MonthlyCharges">Monthly Charges ($)</label>
+                  <input type="number" id="MonthlyCharges" name="MonthlyCharges" min="0" max="500" step="0.01"
+                    value="85.50" required />
+                </div>
+                <div class="form-field">
+                  <label for="TotalCharges">Total Charges ($)</label>
+                  <input type="number" id="TotalCharges" name="TotalCharges" min="0" max="20000" step="0.01"
+                    value="256.50" required />
+                </div>
+              </div>
+
+              <button type="submit" class="predict-btn" id="predictBtn">
+                <span class="spinner"></span>
+                <span class="btn-text">⚡ Predict Churn Risk</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- RIGHT: Result -->
+          <div class="card result-card">
+            <!-- Placeholder when no prediction yet -->
+            <div class="result-placeholder" id="resultPlaceholder">
+              <div class="placeholder-icon">🎯</div>
+              <p>Fill in customer details and hit <strong>Predict</strong> to see churn probability and SHAP
+                explanations</p>
+            </div>
+
+            <!-- Actual result (hidden initially) -->
+            <div class="result-content" id="resultContent">
+              <!-- Gauge -->
+              <div class="gauge-container">
+                <div class="gauge-wrapper">
+                  <svg class="gauge-svg" viewBox="0 0 180 180">
+                    <circle class="gauge-bg" cx="90" cy="90" r="80" />
+                    <circle class="gauge-fill" id="gaugeFill" cx="90" cy="90" r="80" />
+                  </svg>
+                  <div class="gauge-center-text">
+                    <span class="gauge-value" id="gaugeValue">0%</span>
+                    <span class="gauge-label">Churn Probability</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Verdict -->
+              <div class="verdict-container">
+                <div class="verdict-badge" id="verdictBadge">
+                  <span id="verdictIcon"></span>
+                  <span id="verdictText"></span>
+                </div>
+              </div>
+
+              <div class="threshold-info">
+                Decision threshold: <span id="thresholdValue">0.367</span>
+              </div>
+
+              <!-- SHAP Factors -->
+              <div class="shap-title">🔍 Top Contributing Factors</div>
+              <div id="shapFactors"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!------------ DASHBOARD SECTION ------------>
+    <section class="dashboard-section">
+      <div class="container">
+        <h2 class="section-title"><span class="icon">📈</span> Model Performance Dashboard</h2>
+        <p class="section-subtitle">XGBoost classifier performance on held-out test set (n=750) with business-optimized
+          threshold</p>
+
+        <div class="dashboard-grid">
+          <!-- Metrics Row -->
+          <div class="metrics-row">
+            <div class="card metric-card">
+              <div class="metric-label">ROC-AUC</div>
+              <div class="metric-value" style="color: #6c85f7;">0.806</div>
+              <div class="metric-sub">Test set</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Recall</div>
+              <div class="metric-value" style="color: #55efc4;">84.4%</div>
+              <div class="metric-sub">Business threshold</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Precision</div>
+              <div class="metric-value" style="color: #feca57;">45.0%</div>
+              <div class="metric-sub">Business threshold</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">F1 Score</div>
+              <div class="metric-value" style="color: #a29bfe;">0.587</div>
+              <div class="metric-sub">Business threshold</div>
+            </div>
+          </div>
+
+          <!-- Leaderboard -->
+          <div class="card leaderboard-card">
+            <div class="card-header">
+              <h3 class="section-title" style="font-size:1.1rem; margin-bottom:4px;">🏆 Model Leaderboard</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted);">Cross-validation & validation set comparison</p>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>CV ROC-AUC</th>
+                    <th>Val F1</th>
+                    <th>Val ROC-AUC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="model-name">
+                        Logistic Regression
+                      </div>
+                    </td>
+                    <td>0.834</td>
+                    <td>0.638</td>
+                    <td>0.812</td>
+                  </tr>
+                  <tr class="deployed">
+                    <td>
+                      <div class="model-name">
+                        XGBoost (tuned)
+                        <span class="deployed-tag">deployed</span>
+                      </div>
+                    </td>
+                    <td>0.829</td>
+                    <td>—</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="model-name">
+                        Neural Network (MLP)
+                      </div>
+                    </td>
+                    <td>0.825</td>
+                    <td>0.552</td>
+                    <td>0.810</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="model-name">
+                        Random Forest
+                      </div>
+                    </td>
+                    <td>0.814</td>
+                    <td>0.590</td>
+                    <td>0.779</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Threshold Comparison -->
+          <div class="card">
+            <h3 class="section-title" style="font-size:1.1rem; margin-bottom:4px;">⚖️ Threshold Comparison</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;">Default (0.50) vs
+              business-optimized (0.367)</p>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Threshold</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span style="color:var(--text-muted);">0.50 (default)</span></td>
+                    <td>0.522</td>
+                    <td>0.741</td>
+                    <td>0.612</td>
+                  </tr>
+                  <tr class="deployed">
+                    <td>
+                      <div class="model-name">
+                        0.367 (business)
+                        <span class="deployed-tag">active</span>
+                      </div>
+                    </td>
+                    <td>0.450</td>
+                    <td>0.844</td>
+                    <td>0.587</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:14px; line-height:1.6;">
+              💡 Lower threshold favors <strong style="color:var(--risk-low);">recall</strong> — catching more churners
+              at the cost of more false positives. A missed churner means lost revenue; a false positive only costs a
+              retention offer.
+            </p>
+          </div>
+
+          <!-- Report Figures Gallery -->
+          <div class="card figures-card">
+            <h3 class="section-title" style="font-size:1.1rem; margin-bottom:4px;">📊 Report Figures</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;">EDA and evaluation visualizations
+              from the ML pipeline</p>
+
+            <div class="gallery-tabs" id="galleryTabs">
+              <button class="gallery-tab active" data-figure="06_confusion_matrix.png">Confusion Matrix</button>
+              <button class="gallery-tab" data-figure="07_roc_curve.png">ROC Curve</button>
+              <button class="gallery-tab" data-figure="08_precision_recall_threshold.png">PR Threshold</button>
+              <button class="gallery-tab" data-figure="09_shap_summary.png">SHAP Summary</button>
+              <button class="gallery-tab" data-figure="10_shap_bar.png">SHAP Bar</button>
+              <button class="gallery-tab" data-figure="nb_01_churn_distribution.png">Churn Distribution</button>
+              <button class="gallery-tab" data-figure="nb_02_numeric_distributions.png">Numeric Distributions</button>
+              <button class="gallery-tab" data-figure="nb_03_churn_by_categorical.png">Categorical Churn</button>
+              <button class="gallery-tab" data-figure="nb_04_correlation_heatmap.png">Correlation</button>
+              <button class="gallery-tab" data-figure="nb_05_tenure_vs_charges.png">Tenure vs Charges</button>
+            </div>
+
+            <div class="gallery-image-container">
+              <img id="galleryImage" src="/reports/figures/06_confusion_matrix.png" alt="Confusion Matrix" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!------------ FOOTER ------------>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="tech-stack">
+          <span class="tech-badge">XGBoost</span>
+          <span class="tech-badge">scikit-learn</span>
+          <span class="tech-badge">SHAP</span>
+          <span class="tech-badge">FastAPI</span>
+          <span class="tech-badge">Pydantic</span>
+          <span class="tech-badge">MLflow</span>
+          <span class="tech-badge">Docker</span>
+          <span class="tech-badge">pandas</span>
+        </div>
+        <p class="footer-text">Telco Customer Churn Prediction — End-to-End ML Portfolio Project</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
